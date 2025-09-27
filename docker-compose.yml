@@ -1,0 +1,26 @@
+services:
+  imma-db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: imma-chat
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./docker/setup.sql:/docker-entrypoint-initdb.d/init.sql
+
+  imma-backend:
+    build: .
+    depends_on:
+      - imma-db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@imma-db:5432/imma-chat
+    command: >
+      sh -c "
+        npx prisma generate &&
+        npx prisma migrate deploy &&
+        node dist/main.js
+      "
+    ports:
+      - '3001:3000'
