@@ -1,0 +1,37 @@
+enum Role {
+  USER
+  ADMIN
+  MANAGER
+}
+
+enum Status {
+  ONLINE
+  OFFLINE
+  AWAY
+  BUSY
+}
+
+model Users {
+  id           Int       @id @default(autoincrement())
+  uuid         String    @unique @default(uuid())
+  firstName    String    @map("first_name")
+  lastName     String    @map("last_name")
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  birthDate    DateTime? @map("birth_date")
+  imageUrl     String?   @map("image_url")
+  companyId    Int       @map("company_id")
+  status       Status    @default(OFFLINE)
+  isActive     Boolean   @default(true) @map("is_active")
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  company          Companies          @relation(fields: [companyId], references: [id])
+  chatParticipants ChatParticipants[]
+  chatMessages     ChatMessages[]
+  Conversations    Conversations[]
+
+  @@index([companyId])
+  @@map("users")
+}

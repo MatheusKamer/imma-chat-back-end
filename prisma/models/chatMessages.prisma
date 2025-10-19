@@ -1,0 +1,14 @@
+model ChatMessages {
+  id             Int      @id @default(autoincrement())
+  uuid           String   @unique @default(uuid())
+  conversationId Int      @map("conversation_id")
+  senderId       Int      @map("sender_id")
+  content        String
+  isRead         Boolean  @default(false) @map("is_read")
+  createdAt      DateTime @default(now())
+
+  conversation Conversations @relation(fields: [conversationId], references: [id])
+  sender       Users         @relation(fields: [senderId], references: [id])
+
+  @@map("chat_messages")
+}

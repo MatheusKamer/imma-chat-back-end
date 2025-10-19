@@ -1,0 +1,23 @@
+enum ChatType {
+  DIRECT
+  GROUP
+}
+
+model Conversations {
+  id          Int      @id @default(autoincrement())
+  uuid        String   @unique @default(uuid())
+  type        ChatType @default(DIRECT)
+  name        String? // opcional, usado para grupos
+  createdById Int?     @map("created_by_id") // usuário criador
+  companyId   Int?     @map("company_id")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy    Users?             @relation(fields: [createdById], references: [id])
+  company      Companies?         @relation(fields: [companyId], references: [id])
+  participants ChatParticipants[]
+  messages     ChatMessages[]
+
+  @@map("conversations")
+}
